@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b3f">
+<title>Invoice Studio — Tax Invoice Maker</title>
+<style>
+:root{--navy:#102b3f;--navy2:#183e56;--teal:#0f8b83;--gold:#d9a441;--ink:#172b3a;--muted:#6b7c88;--line:#dce4e9;--paper:#fff;--bg:#eef3f6;--soft:#f5f8fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:linear-gradient(115deg,var(--navy),var(--navy2));color:#fff;padding:22px max(20px,calc((100% - 1320px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{display:none}.brand h1{font-size:18px;margin:0;letter-spacing:.3px}.brand p{margin:3px 0 0;color:#c5d5df;font-size:12px}.top-note{font-size:12px;color:#d4e0e7;text-align:right}
+.wrap{max-width:1320px;margin:26px auto;padding:0 20px 44px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);gap:22px;align-items:start}
+.panel{background:#fff;border:1px solid #e1e8ed;border-radius:17px;box-shadow:0 10px 30px #19364b0b;overflow:hidden}.panel-head{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:16px;margin:0}.panel-head span{font-size:11px;color:var(--muted)}
+.form-body{padding:20px 22px 24px}.section{margin-bottom:22px}.section-title{display:flex;align-items:center;gap:9px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-weight:800;margin:0 0 13px}.section-title:after{content:"";height:1px;background:#dcece9;flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;font-size:11px;font-weight:700;color:#526572;margin:0 0 6px}input,textarea,select{width:100%;border:1px solid #d7e0e6;border-radius:8px;padding:10px 11px;font:inherit;font-size:13px;color:var(--ink);background:#fff;outline:none;transition:.15s}input:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #0f8b8316}textarea{resize:vertical;min-height:68px}.hint{font-size:10px;color:#82919a;margin-top:4px}
+.item-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden}.item-head,.item-row{display:grid;grid-template-columns:32px minmax(130px,1.8fr) 76px 75px 70px 92px 32px;gap:7px;align-items:center;padding:9px}.item-head{background:#f2f6f8;font-size:10px;color:#61737f;font-weight:800;text-transform:uppercase}.item-row{border-top:1px solid var(--line)}.item-row input{padding:8px 7px;font-size:12px}.item-row .amount{font-size:12px;font-weight:700;text-align:right;white-space:nowrap}.remove{border:0;background:#fff0ef;color:#c34d45;border-radius:7px;width:28px;height:30px;cursor:pointer;font-size:17px}.add-row{margin-top:10px;border:1px dashed #9bbab8;background:#f4fbfa;color:#087c75;border-radius:8px;padding:9px 13px;font-weight:700;font-size:12px;cursor:pointer}
+.tax-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn-primary{background:var(--teal);color:#fff;box-shadow:0 6px 14px #0f8b8328}.btn-secondary{background:#edf2f5;color:#294454}.btn:active{transform:translateY(1px)}
+.preview-panel{position:sticky;top:18px}.preview-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.preview-top strong{font-size:14px}.live{font-size:10px;color:#087c75;background:#e9f7f4;padding:5px 9px;border-radius:30px;font-weight:800}
+.paper-shell{padding:20px;background:#e9eef1}.invoice{background:#fff;width:100%;min-height:720px;padding:30px 30px 24px;box-shadow:0 4px 20px #1a34451a;color:#1d2d37;font-family:Arial,sans-serif;font-size:10px;position:relative}
+.inv-header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #555;padding-bottom:12px}.seller{display:flex;gap:11px;align-items:flex-start}.seller-logo{display:none}.seller h2{margin:0 0 5px;font-size:15px;color:#222;letter-spacing:.2px}.seller p{margin:2px 0;line-height:1.35;color:#52616a}.invoice-title{text-align:right}.invoice-title h1{font-size:18px;letter-spacing:1px;color:#222;margin:0 0 8px}.invoice-title p{margin:3px 0;color:#60717c}.meta{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:15px 0}.meta-box{border:1px solid #d9e1e5;padding:8px 10px;display:grid;grid-template-columns:105px 1fr;gap:5px;min-height:29px}.meta-box b{color:#61717a;font-weight:600}.meta-box span{font-weight:700;overflow-wrap:anywhere}.parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0 17px}.party{border:1px solid #d9e1e5;padding:10px;min-height:83px}.party h3{margin:0 0 7px;color:#333;font-size:9px;letter-spacing:.7px}.party p{margin:3px 0;line-height:1.35;white-space:pre-line}.items-table{width:100%;border-collapse:collapse;margin-top:10px}.items-table th{background:#f0f0f0;color:#222;text-align:left;padding:8px 6px;font-size:9px;border:1px solid #999}.items-table td{border:1px solid #dce3e7;padding:8px 6px;vertical-align:top}.items-table td.num,.items-table th.num{text-align:right}.items-table td.center{text-align:center}.totals{width:53%;margin:12px 0 0 auto;border-collapse:collapse}.totals td{padding:5px 7px;border-bottom:1px solid #e4e9ec}.totals td:last-child{text-align:right;font-weight:700}.totals tr.grand{background:#f2f2f2;color:#111;font-size:12px}.words{margin-top:17px;border:1px solid #dce3e7;padding:9px}.words b{color:#52646f}.notes{margin-top:12px;color:#52616a;min-height:26px}.footer{display:flex;justify-content:space-between;align-items:end;border-top:1px solid #dce3e7;margin-top:26px;padding-top:12px;gap:20px}.declaration{max-width:60%;font-size:8px;line-height:1.4;color:#697780}.sign{text-align:center;min-width:120px}.sign-line{border-top:1px solid #80909a;margin-top:35px;padding-top:5px;font-size:9px;font-weight:700}.watermark{display:none}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}.preview-panel{display:none!important}.paper-shell{padding:12px}}
+@media(max-width:600px){.topbar{padding:16px}.top-note{display:none}.wrap{padding:0 10px 25px;margin:14px auto;gap:14px}.panel-head,.form-body{padding-left:15px;padding-right:15px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.tax-grid{grid-template-columns:1fr 1fr}.item-head{display:none}.item-row{grid-template-columns:24px 1fr 1fr;gap:7px}.item-row .desc{grid-column:2/-1}.item-row .amount{grid-column:2;text-align:left}.item-row .remove{grid-column:3;justify-self:end}.paper-shell{overflow-x:auto}.invoice{min-width:590px;min-height:0;padding:22px}.preview-top{padding:13px 15px}.actions .btn{flex:1}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ body{background:#fff!important}.topbar,.form-panel,.preview-top{display:none!important}.wrap{display:block;margin:0;padding:0;max-width:none}.preview-panel{display:block!important;position:static;border:0;box-shadow:none}.paper-shell{padding:0;background:#fff}.invoice{width:100%;min-height:0;box-shadow:none;padding:0;font-size:9px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.items-table th,.totals tr.grand{print-color-adjust:exact;-webkit-print-color-adjust:exact}.watermark{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div><h1>GST TAX INVOICE FORM</h1><p>Enter invoice details and print an A4 copy</p></div></div>
+</header>
+<main class="wrap">
+<section class="panel form-panel">
+ <div class="panel-head"><h2>Invoice details</h2><span>Fill in the fields below</span></div>
+ <div class="form-body">
+  <div class="section">
+   <h3 class="section-title">Your business</h3>
+   <div class="grid">
+    <div class="field"><label>Business name</label><input id="sellerName" value="ARUN TRADERS"></div>
+    <div class="field"><label>GSTIN</label><input id="sellerGst" value="33ACWPA2746F1ZP"></div>
+    <div class="field full"><label>Address</label><textarea id="sellerAddress">#175, South Street, Nochikadu, Thiyagavalli Post, Cuddalore - TK - 608801</textarea></div>
+    <div class="field"><label>Phone</label><input id="sellerPhone" value="9443339067"></div>
+    <div class="field"><label>State / State code</label><input id="sellerState" value="Tamil Nadu / 33"></div>
+   </div>
+  </div>
+  <div class="section">
+   <h3 class="section-title">Invoice information</h3>
+   <div class="grid">
+    <div class="field"><label>Invoice number</label><input id="invoiceNo" value="262 / 26-27"></div>
+    <div class="field"><label>Invoice date</label><input id="invoiceDate" type="date"></div>
+    <div class="field"><label>Delivery note</label><input id="deliveryNote"></div>
+    <div class="field"><label>Mode / terms of payment</label><input id="paymentTerms" value="Credit"></div>
+    <div class="field"><label>Reference number & date</label><input id="reference"></div>
+    <div class="field"><label>Other reference</label><input id="otherReference"></div>
+    <div class="field"><label>Buyer's order number</label><input id="buyerOrder"></div>
+    <div class="field"><label>Dispatch document number</label><input id="dispatchDoc"></div>
+    <div class="field"><label>Dispatched through</label><input id="dispatchThrough" value="Road"></div>
+    <div class="field"><label>Destination</label><input id="destination" value="Vadalur"></div>
+    <div class="field"><label>LR / RR number</label><input id="lrNo"></div>
+    <div class="field"><label>Motor vehicle number</label><input id="vehicleNo"></div>
+   </div>
+  </div>
+  <div class="section">
+   <h3 class="section-title">Bill to / customer</h3>
+   <div class="grid">
+    <div class="field full"><label>Customer / company name</label><input id="buyerName" value="Tamilnadu Newsprint and Paper Ltd.,"></div>
+    <div class="field full"><label>Billing address</label><textarea id="buyerAddress">Kagithapuram, Karur, Tamilnadu - 639136</textarea></div>
+    <div class="field"><label>Customer GSTIN</label><input id="buyerGst" value="33AAACT2795J1ZE"></div>
+    <div class="field"><label>Place of supply</label><input id="placeSupply" value="Tamil Nadu"></div>
+   </div>
+  </div>
+  <div class="section">
+   <h3 class="section-title">Items & pricing</h3>
+   <div class="item-wrap">
+    <div class="item-head"><span>#</span><span>Description</span><span>HSN/SAC</span><span>Qty</span><span>Rate</span><span>Amount</span><span></span></div>
+    <div id="items"></div>
+   </div>
+   <button class="add-row" type="button" onclick="addItem()">＋ Add another item</button>
+   <div class="tax-grid" style="margin-top:14px">
+    <div class="field"><label>CGST (%)</label><input id="cgstRate" type="number" min="0" step=".01" value="9"></div>
+    <div class="field"><label>SGST (%)</label><input id="sgstRate" type="number" min="0" step=".01" value="9"></div>
+    <div class="field"><label>IGST (%)</label><input id="igstRate" type="number" min="0" step=".01" value="0"></div>
+   </div>
+   <p class="hint">For an intra-state sale, enter CGST + SGST. For an inter-state sale, use IGST and set CGST/SGST to 0.</p>
+  </div>
+  <div class="section">
+   <h3 class="section-title">Additional details</h3>
+   <div class="grid">
+    <div class="field full"><label>Dispatch from / delivery address</label><textarea id="dispatchAddress" placeholder="Enter dispatch origin or delivery address"></textarea></div>
+    <div class="field full"><label>Notes / declaration</label><textarea id="notes" placeholder="Any additional notes for the customer"></textarea></div>
+    <div class="field"><label>Authorized signatory</label><input id="signatory" value="Authorized Signatory"></div>
+    <div class="field"><label>Round off (₹) — optional</label><input id="roundOff" type="number" step=".01" value="0"></div>
+   </div>
+  </div>
+  <div class="actions">
+   <button class="btn btn-primary" type="button" onclick="printInvoice()">↗ Submit & print PDF</button>
+   <button class="btn btn-secondary" type="button" onclick="resetForm()">Reset form</button>
+  </div>
+  <p class="hint">Tip: Choose “Save as PDF” in the print window. Your data stays in this browser; nothing is uploaded.</p>
+ </div>
+</section>
+<section class="panel preview-panel">
+ <div class="preview-top"><strong>Live invoice preview</strong><span class="live">● AUTO-CALCULATED</span></div>
+ <div class="paper-shell">
+  <article class="invoice" id="invoice">
+   <div class="watermark">INVOICE</div>
+   <div class="inv-header">
+    <div class="seller"><div><h2 id="pSellerName">ARUN TRADERS</h2><p id="pSellerAddress"></p><p><b>GSTIN:</b> <span id="pSellerGst"></span></p><p><b>Phone:</b> <span id="pSellerPhone"></span></p><p id="pSellerState"></p></div></div>
+    <div class="invoice-title"><h1>TAX INVOICE</h1><p><b>Invoice #</b> <span id="pInvoiceNo"></span></p><p><b>Date</b> <span id="pInvoiceDate"></span></p></div>
+   </div>
+   <div class="meta">
+    <div class="meta-box"><b>Delivery note</b><span id="pDeliveryNote"></span></div><div class="meta-box"><b>Payment terms</b><span id="pPaymentTerms"></span></div>
+    <div class="meta-box"><b>Reference no. & date</b><span id="pReference"></span></div><div class="meta-box"><b>Other reference</b><span id="pOtherReference"></span></div>
+    <div class="meta-box"><b>Buyer's order no.</b><span id="pBuyerOrder"></span></div><div class="meta-box"><b>Dispatch doc. no.</b><span id="pDispatchDoc"></span></div>
+    <div class="meta-box"><b>Dispatched through</b><span id="pDispatchThrough"></span></div><div class="meta-box"><b>Destination</b><span id="pDestination"></span></div>
+    <div class="meta-box"><b>LR / RR no.</b><span id="pLrNo"></span></div><div class="meta-box"><b>Vehicle no.</b><span id="pVehicleNo"></span></div>
+   </div>
+   <div class="parties">
+    <div class="party"><h3>BILL TO</h3><p><b id="pBuyerName"></b></p><p id="pBuyerAddress"></p><p><b>GSTIN:</b> <span id="pBuyerGst"></span></p></div>
+    <div class="party"><h3>PLACE OF SUPPLY</h3><p id="pPlaceSupply"></p><p><b>Dispatch from:</b></p><p id="pDispatchAddress"></p></div>
+   </div>
+   <table class="items-table"><thead><tr><th style="width:7%">Sl.</th><th>Description</th><th>HSN/SAC</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount (₹)</th></tr></thead><tbody id="pItems"></tbody></table>
+   <table class="totals">
+    <tr><td>Sub total</td><td id="pSubtotal">₹0.00</td></tr>
+    <tr><td>CGST <span id="pCgstLabel"></span></td><td id="pCgst">₹0.00</td></tr>
+    <tr><td>SGST <span id="pSgstLabel"></span></td><td id="pSgst">₹0.00</td></tr>
+    <tr><td>IGST <span id="pIgstLabel"></span></td><td id="pIgst">₹0.00</td></tr>
+    <tr><td>Round off</td><td id="pRound">₹0.00</td></tr>
+    <tr class="grand"><td>GRAND TOTAL</td><td id="pGrand">₹0.00</td></tr>
+   </table>
+   <div class="words"><b>Amount in words:</b> <span id="pWords">Zero Rupees Only</span></div>
+   <div class="notes"><b>Notes:</b> <span id="pNotes"></span></div>
+   <div class="footer"><div class="declaration"><b>Declaration</b><br>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</div><div class="sign"><div class="sign-line" id="pSignatory">Authorized Signatory</div>For <b id="pSignCompany">ARUN TRADERS</b></div></div>
+  </article>
+ </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['sellerName','sellerGst','sellerAddress','sellerPhone','sellerState','invoiceNo','invoiceDate','deliveryNote','paymentTerms','reference','otherReference','buyerOrder','dispatchDoc','dispatchThrough','destination','lrNo','vehicleNo','buyerName','buyerAddress','buyerGst','placeSupply','dispatchAddress','notes','signatory','roundOff','cgstRate','sgstRate','igstRate'];
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function addItem(desc='',hsn='',qty=1,rate=0){
+ const row=document.createElement('div');row.className='item-row';
+ row.innerHTML=`<span class="rowno" style="font-size:11px;color:#71818a;text-align:center"></span><input class="desc" aria-label="Description" placeholder="Item description" value="${esc(desc)}"><input class="hsn" aria-label="HSN/SAC" placeholder="HSN" value="${esc(hsn)}"><input class="qty" aria-label="Quantity" type="number" min="0" step="any" value="${qty}"><input class="rate" aria-label="Rate" type="number" min="0" step="any" value="${rate}"><span class="amount">₹0.00</span><button class="remove" type="button" title="Remove item" aria-label="Remove item">×</button>`;
+ row.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));
+ row.querySelector('.remove').addEventListener('click',()=>{if($('items').children.length>1){row.remove();update()}else{row.querySelectorAll('input').forEach((x,i)=>x.value=i===2?1:'');update()}});
+ $('items').appendChild(row);update();
+}
+function val(id){return $(id).value.trim()}
+function put(id,v){$(id).textContent=v||'—'}
+function number(id){return Math.max(0,Number($(id).value)||0)}
+function wordsIndian(num){
+ num=Math.round(Math.abs(num));if(!num)return 'Zero Rupees Only';
+ const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=n=>n<20?a[n]:b[Math.floor(n/10)]+(n%10?' '+a[n%10]:'');
+ const three=n=>(n>=100?a[Math.floor(n/100)]+' Hundred'+(n%100?' '+two(n%100):''):two(n));
+ let parts=[];let crore=Math.floor(num/10000000);num%=10000000;let lakh=Math.floor(num/100000);num%=100000;let thousand=Math.floor(num/1000);num%=1000;let hundred=num;
+ if(crore)parts.push(three(crore)+' Crore');if(lakh)parts.push(three(lakh)+' Lakh');if(thousand)parts.push(three(thousand)+' Thousand');if(hundred)parts.push(three(hundred));
+ return parts.join(' ')+' Rupees Only';
+}
+function update(){
+ fields.forEach(id=>{let p='p'+id[0].toUpperCase()+id.slice(1);if($(p))put(p,val(id))});
+ put('pSellerName',val('sellerName'));put('pSellerAddress',val('sellerAddress'));put('pSellerGst',val('sellerGst'));put('pSellerPhone',val('sellerPhone'));put('pSellerState',val('sellerState'));
+ put('pInvoiceNo',val('invoiceNo'));put('pInvoiceDate',val('invoiceDate')?new Date(val('invoiceDate')+'T00:00:00').toLocaleDateString('en-IN'):'');
+ ['DeliveryNote','PaymentTerms','Reference','OtherReference','BuyerOrder','DispatchDoc','DispatchThrough','Destination','LrNo','VehicleNo','BuyerName','BuyerAddress','BuyerGst','PlaceSupply','DispatchAddress','Notes','Signatory'].forEach(k=>put('p'+k,val(k[0].toLowerCase()+k.slice(1))));
+ put('pSignCompany',val('sellerName'));
+ let subtotal=0,tbody='';[...$('items').children].forEach((r,i)=>{let d=r.querySelector('.desc').value,h=r.querySelector('.hsn').value,q=Number(r.querySelector('.qty').value)||0,rate=Number(r.querySelector('.rate').value)||0,amt=q*rate;subtotal+=amt;r.querySelector('.rowno').textContent=i+1;r.querySelector('.amount').textContent=money(amt);tbody+=`<tr><td class="center">${i+1}</td><td>${esc(d||'—')}</td><td>${esc(h||'—')}</td><td class="num">${q.toLocaleString('en-IN')}</td><td class="num">${money(rate)}</td><td class="num">${money(amt)}</td></tr>`});
+ $('pItems').innerHTML=tbody||'<tr><td colspan="6" class="center">No items added</td></tr>';
+ const cg=subtotal*number('cgstRate')/100,sg=subtotal*number('sgstRate')/100,ig=subtotal*number('igstRate')/100,round=Number($('roundOff').value)||0,grand=subtotal+cg+sg+ig+round;
+ put('pSubtotal',money(subtotal));put('pCgst',money(cg));put('pSgst',money(sg));put('pIgst',money(ig));put('pRound',money(round));put('pGrand',money(grand));
+ put('pCgstLabel',`(${number('cgstRate')}%)`);put('pSgstLabel',`(${number('sgstRate')}%)`);put('pIgstLabel',`(${number('igstRate')}%)`);put('pWords',wordsIndian(grand)); 
+}
+function printInvoice(){
+ update();
+ // Chrome's Save as PDF dialog uses the document title as its suggested filename.
+ const now=new Date();
+ const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ const originalTitle=document.title;
+ document.title='Tax-Invoice-'+today;
+ window.addEventListener('afterprint',()=>{document.title=originalTitle},{once:true});
+ window.print();
+}
+function resetForm(){if(!confirm('Clear the invoice and restore the sample details?'))return;location.reload()}
+fields.forEach(id=>$(id).addEventListener('input',update));
+$('invoiceDate').value=new Date().toISOString().slice(0,10);
+addItem('CASUARINA PULWOOD DEBARKED','440349',2040,97.55);
+update();
+</script>
+</body>
+</html>
