@@ -143,7 +143,7 @@ function addItem(desc='',hsn='',qty=1,rate=0){
  $('items').appendChild(row);update();
 }
 function val(id){return $(id).value.trim()}
-function put(id,v){$(id).textContent=v||'—'}
+function put(id,v){$(id).textContent=v||' '}
 function number(id){return Math.max(0,Number($(id).value)||0)}
 function wordsIndian(num){
  num=Math.round(Math.abs(num));if(!num)return 'Zero Rupees Only';
